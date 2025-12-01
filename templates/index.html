@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Bangalore Home Price Prediction</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f4f4;
+            margin: 0;
+            padding: 0;
+        }
+
+        .container {
+            max-width: 500px;
+            margin: 50px auto;
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 0 15px rgba(0,0,0,0.2);
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            font-weight: bold;
+            display: block;
+            margin-bottom: 5px;
+        }
+
+        input[type="text"], input[type="number"], select {
+            width: 100%;
+            padding: 8px;
+            font-size: 16px;
+            border-radius: 5px;
+            border: 1px solid #ccc;
+        }
+
+        .options input[type="radio"] {
+            margin-right: 5px;
+            margin-left: 10px;
+        }
+
+        button {
+            width: 100%;
+            padding: 10px;
+            font-size: 18px;
+            background: #28a745;
+            color: white;
+            border: none;
+            border-radius: 7px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        button:hover {
+            background: #218838;
+        }
+
+        #uiEstimatedPrice {
+            margin-top: 20px;
+            text-align: center;
+            font-size: 20px;
+            color: #007bff;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Bangalore Home Price Prediction</h1>
+
+        <form method="POST" action="/predict_home_price">
+
+            <!-- AREA -->
+            <div class="form-group">
+                <label>Area (Square Feet)</label>
+                <input type="text" name="total_sqft" value="{{ total_sqft if total_sqft else '1000' }}">
+            </div>
+
+            <!-- BHK -->
+            <div class="form-group">
+                <label>BHK</label>
+                <div class="options">
+                    {% for i in range(1,6) %}
+                        <input type="radio" name="bhk" value="{{ i }}"
+                        {% if bhk==i %} checked {% endif %}>{{ i }}
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- BATH -->
+            <div class="form-group">
+                <label>Bath</label>
+                <div class="options">
+                    {% for i in range(1,6) %}
+                        <input type="radio" name="bath" value="{{ i }}"
+                        {% if bath==i %} checked {% endif %}>{{ i }}
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- LOCATION -->
+            <div class="form-group">
+                <label>Location</label>
+                <select name="location">
+                    <option value="" disabled {% if not selected_location %} selected {% endif %}>Choose a Location</option>
+                    {% for loc in locations %}
+                        <option value="{{ loc }}" {% if selected_location==loc %} selected {% endif %}>
+                            {{ loc }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <button type="submit">Estimate Price</button>
+        </form>
+
+        <!-- RESULT -->
+        {% if estimated_price %}
+            <div id="uiEstimatedPrice">
+                <h2>Estimated Price: {{ estimated_price }} Lakh</h2>
+            </div>
+        {% else %}
+            <div id="uiEstimatedPrice"><h2></h2></div>
+        {% endif %}
+    </div>
+</body>
+</html>
